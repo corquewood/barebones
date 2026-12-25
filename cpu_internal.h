@@ -27,14 +27,13 @@ void cpu_reset(struct cpu *cpu)
 static inline
 uint8_t cpu_getflag(struct cpu *cpu, enum flags_cpu flag)
 {
-        return !!cpu->status & flag;
+        return !!(cpu->status & flag);
 }
 
 static inline
 void cpu_setflag(struct cpu *cpu, enum flags_cpu flag, bool value)
 {
 }
-
 
 
 #endif /* CPU_INTERNAL_H */

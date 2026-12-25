@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include <stdbool.h>
 
 
 enum flags_cpu {
@@ -34,7 +35,7 @@ struct cpu {
         struct bus *bus;
         uint16_t pc;
         uint16_t addr_abs;
-        uint16_t addr_rel;
+        int8_t addr_rel; 
         uint8_t  sp;
         uint8_t  acc;
         uint8_t  x;
@@ -42,7 +43,7 @@ struct cpu {
         uint8_t status;
         uint8_t data_fetched;
         uint8_t curr_opcode;
-        uint8_t cycles_remaining;
+        uint8_t remaining_cycles;
 };
 
 
@@ -53,6 +54,8 @@ void cpu_reset(struct cpu *cpu);
 void cpu_irq(struct cpu *cpu);
 void cpu_nmi(struct cpu *cpu);
 
+bool cpu_resolve_address(struct cpu *cpu);
+
 
 struct instruction {
         const char *name;
@@ -62,7 +65,9 @@ struct instruction {
 };
 
 
-// instructions
+// INSTRUCTIONS
+// returns whether the instruction 
+// needs an additional cycle 
 uint8_t op_INVALID(struct cpu *cpu, uint16_t operand_addr);
 
 uint8_t op_ADC(struct cpu *cpu, uint16_t operand_addr);
