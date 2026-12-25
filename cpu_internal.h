@@ -33,6 +33,11 @@ uint8_t cpu_getflag(struct cpu *cpu, enum flags_cpu flag)
 static inline
 void cpu_setflag(struct cpu *cpu, enum flags_cpu flag, bool value)
 {
+        if (value) {
+                cpu->status |= flag;
+        } else {
+                cpu->status &= (uint8_t)~flag;
+        }
 }
 
 
