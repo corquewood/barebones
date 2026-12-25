@@ -36,17 +36,17 @@ bool cpu_resolve_address(struct cpu *cpu, enum addr_mode_cpu mode)
                 case ADDR_MODE_ZEROPAGE: {
                         cpu->addr_abs = cpu_read(cpu, cpu->pc);
                         cpu->pc++;
-                        return 0;
+                        return false;
                 }
                 case ADDR_MODE_ZEROPAGE_X: {
                         cpu->addr_abs = cpu_read(cpu, cpu->pc) + cpu->x;
                         cpu->pc++;
-                        return 0;       
+                        return false;
                 }
                 case ADDR_MODE_ZEROPAGE_Y: {
                         cpu->addr_abs = cpu_read(cpu, cpu->pc) + cpu->y;
                         cpu->pc++;
-                        return 0;
+                        return false;
                 }
                 case ADDR_MODE_ABSOLUTE: {
                         uint8_t low = cpu_read(cpu, cpu->pc);
@@ -55,7 +55,7 @@ bool cpu_resolve_address(struct cpu *cpu, enum addr_mode_cpu mode)
                         cpu->pc++;
 
                         cpu->addr_abs = (high << 8) | low;
-                        return 0;
+                        return false;
                 }
                 case ADDR_MODE_ABSOLUTE_X: {
                         uint8_t low = cpu_read(cpu, cpu->pc);
@@ -128,7 +128,7 @@ bool cpu_resolve_address(struct cpu *cpu, enum addr_mode_cpu mode)
                 case ADDR_MODE_RELATIVE: {
                         cpu->addr_rel = cpu_read(cpu, cpu->pc);
                         cpu->pc++;
-                        return 0;
+                        return false;
                 }
         }
 }
