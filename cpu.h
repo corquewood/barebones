@@ -35,7 +35,7 @@ struct cpu {
         struct bus *bus;
         uint16_t pc;
         uint16_t addr_abs;
-        int8_t addr_rel; 
+        int8_t addr_rel;
         uint8_t  sp;
         uint8_t  acc;
         uint8_t  x;
@@ -47,99 +47,99 @@ struct cpu {
 };
 
 
-// cpu_fetch()?
 void cpu_connectbus(struct cpu *cpu, struct bus *bus);
 void cpu_tick(struct cpu *cpu);
 void cpu_reset(struct cpu *cpu);
 void cpu_irq(struct cpu *cpu);
 void cpu_nmi(struct cpu *cpu);
 
-bool cpu_resolve_address(struct cpu *cpu);
+uint8_t cpu_fetch(struct cpu *cpu);
+bool cpu_resolve_address(struct cpu *cpu, enum addr_mode_cpu mode);
 
 
 struct instruction {
         const char *name;
-        uint8_t (*operation)(struct cpu *cpu, uint16_t operand_addr);
+        uint8_t (*operation)(struct cpu *cpu);
         enum addr_mode_cpu addr_mode;
         uint8_t cycles_required;
 };
 
 
 // INSTRUCTIONS
-// returns whether the instruction 
-// needs an additional cycle 
-uint8_t op_INVALID(struct cpu *cpu, uint16_t operand_addr);
+// returns whether the instruction
+// needs an additional cycle
+uint8_t op_INVALID(struct cpu *cpu);
 
-uint8_t op_ADC(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_AND(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_ASL(struct cpu *cpu, uint16_t operand_addr);
+uint8_t op_ADC(struct cpu *cpu);
+uint8_t op_AND(struct cpu *cpu);
+uint8_t op_ASL(struct cpu *cpu);
 
-uint8_t op_BCC(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_BCS(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_BEQ(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_BIT(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_BMI(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_BNE(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_BPL(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_BRK(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_BVC(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_BVS(struct cpu *cpu, uint16_t operand_addr);
+uint8_t op_BCC(struct cpu *cpu);
+uint8_t op_BCS(struct cpu *cpu);
+uint8_t op_BEQ(struct cpu *cpu);
+uint8_t op_BIT(struct cpu *cpu);
+uint8_t op_BMI(struct cpu *cpu);
+uint8_t op_BNE(struct cpu *cpu);
+uint8_t op_BPL(struct cpu *cpu);
+uint8_t op_BRK(struct cpu *cpu);
+uint8_t op_BVC(struct cpu *cpu);
+uint8_t op_BVS(struct cpu *cpu);
 
-uint8_t op_CLC(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_CLD(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_CLI(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_CLV(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_CMP(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_CPX(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_CPY(struct cpu *cpu, uint16_t operand_addr);
+uint8_t op_CLC(struct cpu *cpu);
+uint8_t op_CLD(struct cpu *cpu);
+uint8_t op_CLI(struct cpu *cpu);
+uint8_t op_CLV(struct cpu *cpu);
+uint8_t op_CMP(struct cpu *cpu);
+uint8_t op_CPX(struct cpu *cpu);
+uint8_t op_CPY(struct cpu *cpu);
 
-uint8_t op_DEC(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_DEX(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_DEY(struct cpu *cpu, uint16_t operand_addr);
+uint8_t op_DEC(struct cpu *cpu);
+uint8_t op_DEX(struct cpu *cpu);
+uint8_t op_DEY(struct cpu *cpu);
 
-uint8_t op_EOR(struct cpu *cpu, uint16_t operand_addr);
+uint8_t op_EOR(struct cpu *cpu);
 
-uint8_t op_INC(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_INX(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_INY(struct cpu *cpu, uint16_t operand_addr);
+uint8_t op_INC(struct cpu *cpu);
+uint8_t op_INX(struct cpu *cpu);
+uint8_t op_INY(struct cpu *cpu);
 
-uint8_t op_JMP(struct cpu *cpu, uint16_t operand_addr);
+uint8_t op_JMP(struct cpu *cpu);
 
-uint8_t op_JSR(struct cpu *cpu, uint16_t operand_addr);
+uint8_t op_JSR(struct cpu *cpu);
 
-uint8_t op_LDA(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_LDX(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_LDY(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_LSR(struct cpu *cpu, uint16_t operand_addr);
+uint8_t op_LDA(struct cpu *cpu);
+uint8_t op_LDX(struct cpu *cpu);
+uint8_t op_LDY(struct cpu *cpu);
+uint8_t op_LSR(struct cpu *cpu);
 
-uint8_t op_NOP(struct cpu *cpu, uint16_t operand_addr);
+uint8_t op_NOP(struct cpu *cpu);
 
-uint8_t op_ORA(struct cpu *cpu, uint16_t operand_addr);
+uint8_t op_ORA(struct cpu *cpu);
 
-uint8_t op_PHA(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_PHP(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_PLA(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_PLP(struct cpu *cpu, uint16_t operand_addr);
+uint8_t op_PHA(struct cpu *cpu);
+uint8_t op_PHP(struct cpu *cpu);
+uint8_t op_PLA(struct cpu *cpu);
+uint8_t op_PLP(struct cpu *cpu);
 
-uint8_t op_ROL(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_ROR(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_RTI(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_RTS(struct cpu *cpu, uint16_t operand_addr);
+uint8_t op_ROL(struct cpu *cpu);
+uint8_t op_ROR(struct cpu *cpu);
+uint8_t op_RTI(struct cpu *cpu);
+uint8_t op_RTS(struct cpu *cpu);
 
-uint8_t op_SBC(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_SEC(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_SED(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_SEI(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_STA(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_STX(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_STY(struct cpu *cpu, uint16_t operand_addr);
+uint8_t op_SBC(struct cpu *cpu);
+uint8_t op_SEC(struct cpu *cpu);
+uint8_t op_SED(struct cpu *cpu);
+uint8_t op_SEI(struct cpu *cpu);
+uint8_t op_STA(struct cpu *cpu);
+uint8_t op_STX(struct cpu *cpu);
+uint8_t op_STY(struct cpu *cpu);
 
-uint8_t op_TAX(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_TAY(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_TSX(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_TXA(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_TXS(struct cpu *cpu, uint16_t operand_addr);
-uint8_t op_TYA(struct cpu *cpu, uint16_t operand_addr);
+uint8_t op_TAX(struct cpu *cpu);
+uint8_t op_TAY(struct cpu *cpu);
+uint8_t op_TSX(struct cpu *cpu);
+uint8_t op_TXA(struct cpu *cpu);
+uint8_t op_TXS(struct cpu *cpu);
+uint8_t op_TYA(struct cpu *cpu);
 
 
 struct instruction instruction_table[256] = {
