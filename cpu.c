@@ -15,11 +15,23 @@ void cpu_tick(struct cpu *cpu)
         if (cpu->remaining_cycles == 0) {
                 cpu->curr_opcode = cpu_read(cpu, cpu->pc);
                 cpu->pc++;
-                cpu->remaining_cycles = instruction_table[cpu->curr_opcode].cycles_required;
-                // cpu_resolve_address(cpu);
-        }
 
-        cpu->total_cycles--;
+                struct instruction *ins = &instruction_table[cpu->curr_opcode];
+                bool addr_extra = cpu_resolve_address(cpu, ins->addr_mode);
+                bool op_extra = ins->operation(cpu);
+                
+                cpu->remaining_cycles = ins->cycles_required + (addr_extra && op_extra);
+        }
+        
+        cpu->remaining_cycles--;
+        cpu->total_cycles++;
+}
+
+uint8_t cpu_fetch(struct cpu *cpu)
+{
+        if (!(instruction_table[cpu->curr_opcode].addr_mode == ADDR_MODE_IMPLIED))
+                cpu->data_fetched = cpu_read(cpu, cpu->addr_abs);
+        return cpu->data_fetched;
 }
 
 bool cpu_resolve_address(struct cpu *cpu, enum addr_mode_cpu mode)
@@ -53,7 +65,7 @@ bool cpu_resolve_address(struct cpu *cpu, enum addr_mode_cpu mode)
                         cpu->pc++;
                         uint8_t high = cpu_read(cpu, cpu->pc);
                         cpu->pc++;
-
+                        
                         cpu->addr_abs = (high << 8) | low;
                         return false;
                 }
@@ -62,22 +74,22 @@ bool cpu_resolve_address(struct cpu *cpu, enum addr_mode_cpu mode)
                         cpu->pc++;
                         uint8_t high = cpu_read(cpu, cpu->pc);
                         cpu->pc++;
-
+                        
                         uint16_t base_addr = ((high << 8) | low);
-
+                        
                         cpu->addr_abs = base_addr + cpu->x;
                         if ((base_addr & 0xFF00) != (cpu->addr_abs & 0xFF00))
                                 return true;
-                        return false;
+                                return false;
                 }
                 case ADDR_MODE_ABSOLUTE_Y: {
                         uint8_t low = cpu_read(cpu, cpu->pc);
                         cpu->pc++;
                         uint8_t high = cpu_read(cpu, cpu->pc);
                         cpu->pc++;
-
+                        
                         uint16_t base_addr = ((high << 8) | low);
-
+                        
                         cpu->addr_abs = base_addr + cpu->y;
                         if ((base_addr & 0xFF00) != (cpu->addr_abs & 0xFF00))
                                 return true;
@@ -89,7 +101,7 @@ bool cpu_resolve_address(struct cpu *cpu, enum addr_mode_cpu mode)
                         uint8_t ptr_high = cpu_read(cpu, cpu->pc);
                         cpu->pc++;
                         uint16_t ptr = (ptr_high << 8) | ptr_low;
-
+                        
                         uint8_t dst_low = cpu_read(cpu, ptr);
                         uint8_t dst_high = cpu_read(cpu, ptr+1);
 
@@ -131,4 +143,14 @@ bool cpu_resolve_address(struct cpu *cpu, enum addr_mode_cpu mode)
                         return false;
                 }
         }
+}
+
+
+uint8_t op_AND(struct cpu *cpu)
+{
+        cpu_fetch(cpu);
+        cpu->acc &= cpu->data_fetched;
+        cpu_setflag(cpu, FLAG_ZERO, cpu->acc == 0x00);
+        cpu_setflag(cpu, FLAG_NEGATIVE, cpu->acc & 0x80);
+        return 1;
 }
