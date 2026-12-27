@@ -68,78 +68,78 @@ struct instruction {
 // INSTRUCTIONS
 // returns whether the instruction
 // needs an additional cycle
-uint8_t op_INVALID(struct cpu *cpu);
+bool op_INVALID(struct cpu *cpu);
 
-uint8_t op_ADC(struct cpu *cpu);
-uint8_t op_AND(struct cpu *cpu);
-uint8_t op_ASL(struct cpu *cpu);
+bool op_ADC(struct cpu *cpu);
+bool op_AND(struct cpu *cpu);
+bool op_ASL(struct cpu *cpu);
 
-uint8_t op_BCC(struct cpu *cpu);
-uint8_t op_BCS(struct cpu *cpu);
-uint8_t op_BEQ(struct cpu *cpu);
-uint8_t op_BIT(struct cpu *cpu);
-uint8_t op_BMI(struct cpu *cpu);
-uint8_t op_BNE(struct cpu *cpu);
-uint8_t op_BPL(struct cpu *cpu);
-uint8_t op_BRK(struct cpu *cpu);
-uint8_t op_BVC(struct cpu *cpu);
-uint8_t op_BVS(struct cpu *cpu);
+bool op_BCC(struct cpu *cpu);
+bool op_BCS(struct cpu *cpu);
+bool op_BEQ(struct cpu *cpu);
+bool op_BIT(struct cpu *cpu);
+bool op_BMI(struct cpu *cpu);
+bool op_BNE(struct cpu *cpu);
+bool op_BPL(struct cpu *cpu);
+bool op_BRK(struct cpu *cpu);
+bool op_BVC(struct cpu *cpu);
+bool op_BVS(struct cpu *cpu);
 
-uint8_t op_CLC(struct cpu *cpu);
-uint8_t op_CLD(struct cpu *cpu);
-uint8_t op_CLI(struct cpu *cpu);
-uint8_t op_CLV(struct cpu *cpu);
-uint8_t op_CMP(struct cpu *cpu);
-uint8_t op_CPX(struct cpu *cpu);
-uint8_t op_CPY(struct cpu *cpu);
+bool op_CLC(struct cpu *cpu);
+bool op_CLD(struct cpu *cpu);
+bool op_CLI(struct cpu *cpu);
+bool op_CLV(struct cpu *cpu);
+bool op_CMP(struct cpu *cpu);
+bool op_CPX(struct cpu *cpu);
+bool op_CPY(struct cpu *cpu);
 
-uint8_t op_DEC(struct cpu *cpu);
-uint8_t op_DEX(struct cpu *cpu);
-uint8_t op_DEY(struct cpu *cpu);
+bool op_DEC(struct cpu *cpu);
+bool op_DEX(struct cpu *cpu);
+bool op_DEY(struct cpu *cpu);
 
-uint8_t op_EOR(struct cpu *cpu);
+bool op_EOR(struct cpu *cpu);
 
-uint8_t op_INC(struct cpu *cpu);
-uint8_t op_INX(struct cpu *cpu);
-uint8_t op_INY(struct cpu *cpu);
+bool op_INC(struct cpu *cpu);
+bool op_INX(struct cpu *cpu);
+bool op_INY(struct cpu *cpu);
 
-uint8_t op_JMP(struct cpu *cpu);
+bool op_JMP(struct cpu *cpu);
 
-uint8_t op_JSR(struct cpu *cpu);
+bool op_JSR(struct cpu *cpu);
 
-uint8_t op_LDA(struct cpu *cpu);
-uint8_t op_LDX(struct cpu *cpu);
-uint8_t op_LDY(struct cpu *cpu);
-uint8_t op_LSR(struct cpu *cpu);
+bool op_LDA(struct cpu *cpu);
+bool op_LDX(struct cpu *cpu);
+bool op_LDY(struct cpu *cpu);
+bool op_LSR(struct cpu *cpu);
 
-uint8_t op_NOP(struct cpu *cpu);
+bool op_NOP(struct cpu *cpu);
 
-uint8_t op_ORA(struct cpu *cpu);
+bool op_ORA(struct cpu *cpu);
 
-uint8_t op_PHA(struct cpu *cpu);
-uint8_t op_PHP(struct cpu *cpu);
-uint8_t op_PLA(struct cpu *cpu);
-uint8_t op_PLP(struct cpu *cpu);
+bool op_PHA(struct cpu *cpu);
+bool op_PHP(struct cpu *cpu);
+bool op_PLA(struct cpu *cpu);
+bool op_PLP(struct cpu *cpu);
 
-uint8_t op_ROL(struct cpu *cpu);
-uint8_t op_ROR(struct cpu *cpu);
-uint8_t op_RTI(struct cpu *cpu);
-uint8_t op_RTS(struct cpu *cpu);
+bool op_ROL(struct cpu *cpu);
+bool op_ROR(struct cpu *cpu);
+bool op_RTI(struct cpu *cpu);
+bool op_RTS(struct cpu *cpu);
 
-uint8_t op_SBC(struct cpu *cpu);
-uint8_t op_SEC(struct cpu *cpu);
-uint8_t op_SED(struct cpu *cpu);
-uint8_t op_SEI(struct cpu *cpu);
-uint8_t op_STA(struct cpu *cpu);
-uint8_t op_STX(struct cpu *cpu);
-uint8_t op_STY(struct cpu *cpu);
+bool op_SBC(struct cpu *cpu);
+bool op_SEC(struct cpu *cpu);
+bool op_SED(struct cpu *cpu);
+bool op_SEI(struct cpu *cpu);
+bool op_STA(struct cpu *cpu);
+bool op_STX(struct cpu *cpu);
+bool op_STY(struct cpu *cpu);
 
-uint8_t op_TAX(struct cpu *cpu);
-uint8_t op_TAY(struct cpu *cpu);
-uint8_t op_TSX(struct cpu *cpu);
-uint8_t op_TXA(struct cpu *cpu);
-uint8_t op_TXS(struct cpu *cpu);
-uint8_t op_TYA(struct cpu *cpu);
+bool op_TAX(struct cpu *cpu);
+bool op_TAY(struct cpu *cpu);
+bool op_TSX(struct cpu *cpu);
+bool op_TXA(struct cpu *cpu);
+bool op_TXS(struct cpu *cpu);
+bool op_TYA(struct cpu *cpu);
 
 
 struct instruction instruction_table[256] = {
