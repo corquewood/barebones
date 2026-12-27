@@ -29,7 +29,7 @@ void cpu_tick(struct cpu *cpu)
 
 uint8_t cpu_fetch(struct cpu *cpu)
 {
-        if (!(instruction_table[cpu->curr_opcode].addr_mode == ADDR_MODE_IMPLIED))
+        if (instruction_table[cpu->curr_opcode].addr_mode != ADDR_MODE_IMPLIED)
                 cpu->data_fetched = cpu_read(cpu, cpu->addr_abs);
         return cpu->data_fetched;
 }
@@ -146,11 +146,174 @@ bool cpu_resolve_address(struct cpu *cpu, enum addr_mode_cpu mode)
 }
 
 
-uint8_t op_AND(struct cpu *cpu)
+bool op_AND(struct cpu *cpu)
 {
         cpu_fetch(cpu);
         cpu->acc &= cpu->data_fetched;
         cpu_setflag(cpu, FLAG_ZERO, cpu->acc == 0x00);
         cpu_setflag(cpu, FLAG_NEGATIVE, cpu->acc & 0x80);
-        return 1;
+        return true;
+}
+
+bool op_BCS(struct cpu *cpu)
+{
+        if (cpu_getflag(cpu, FLAG_CARRY) == 1) {
+                cpu->remaining_cycles++;
+                cpu->addr_abs = cpu->pc + cpu->addr_rel;
+
+                if ((cpu->addr_abs & 0xFF00) != (cpu->pc & 0xFF00))
+                        cpu->remaining_cycles++;
+
+                cpu->pc = cpu->addr_abs;             
+        }
+
+        return false;
+}
+
+bool op_BCC(struct cpu *cpu)
+{
+        if (cpu_getflag(cpu, FLAG_CARRY) == 0) {
+                cpu->remaining_cycles++;
+                cpu->addr_abs = cpu->pc + cpu->addr_rel;
+
+                if ((cpu->addr_abs & 0xFF00) != (cpu->pc & 0xFF00))
+                        cpu->remaining_cycles++;
+                        
+                cpu->pc = cpu->addr_abs;
+        }
+        
+        return false;
+}
+
+bool op_BEQ(struct cpu *cpu)
+{
+        if (cpu_getflag(cpu, FLAG_ZERO) == 1) {
+                cpu->remaining_cycles++;
+                cpu->addr_abs = cpu->pc + cpu->addr_rel;
+
+                if ((cpu->addr_abs & 0xFF00) != (cpu->pc & 0xFF00))
+                        cpu->remaining_cycles++;
+                
+                cpu->pc = cpu->addr_abs;
+        }
+
+        return false;
+}
+
+bool op_BMI(struct cpu *cpu)
+{
+        if (cpu_getflag(cpu, FLAG_NEGATIVE) == 1) {
+                cpu->remaining_cycles++;
+                cpu->addr_abs = cpu->pc + cpu->addr_rel;
+                
+                if ((cpu->addr_abs & 0xFF00) != (cpu->pc & 0xFF00))
+                        cpu->remaining_cycles++;
+
+                cpu->pc = cpu->addr_abs;
+        }
+
+        return false;
+}
+
+bool op_BNE(struct cpu *cpu)
+{
+        if (cpu_getflag(cpu, FLAG_ZERO) == 0) {
+                cpu->remaining_cycles++;
+                cpu->addr_abs = cpu->pc + cpu->addr_rel;
+
+                if ((cpu->addr_abs) & 0xFF00 != (cpu->pc & 0xFF00))
+                        cpu->remaining_cycles++;
+
+                cpu->pc = cpu->addr_abs;
+        }
+
+        return false;
+}
+
+bool op_BPL(struct cpu *cpu)
+{
+        if (cpu_getflag(cpu, FLAG_NEGATIVE) == 0) {
+                cpu->remaining_cycles++;
+                cpu->addr_abs = cpu->pc + cpu->addr_rel;
+
+                if ((cpu->addr_abs) & 0xFF00 != (cpu->pc & 0xFF00))
+                        cpu->remaining_cycles++;
+
+                cpu->pc = cpu->addr_abs;
+        }
+
+        return false;
+}
+
+bool op_BVC(struct cpu *cpu)
+{
+        if (cpu_getflag(cpu, FLAG_OVERFLOW) == 0) {
+                cpu->remaining_cycles++;
+                cpu->addr_abs = cpu->pc + cpu->addr_rel;
+
+                if ((cpu->addr_abs) & 0xFF00 != (cpu->pc & 0xFF00))
+                        cpu->remaining_cycles++;
+
+                cpu->pc = cpu->addr_abs;
+        }
+
+        return false;
+}
+
+bool op_BVS(struct cpu *cpu)
+{
+        if (cpu_getflag(cpu, FLAG_OVERFLOW) == 1) {
+                cpu->remaining_cycles++;
+                cpu->addr_abs = cpu->pc + cpu->addr_rel;
+
+                if ((cpu->addr_abs) & 0xFF00 != (cpu->pc & 0xFF00))
+                        cpu->remaining_cycles++;
+
+                cpu->pc = cpu->addr_abs;
+        }
+
+        return false;
+}
+
+bool op_CLC(struct cpu *cpu)
+{
+        cpu_setflag(cpu, FLAG_CARRY, false);
+        return false;
+}
+
+bool op_CLD(struct cpu *cpu)
+{
+        cpu_setflag(cpu, FLAG_DECIMAL, false);
+        return false;
+}
+
+// due for refactor
+bool op_ADC(struct cpu *cpu)
+{
+        cpu_fetch(cpu);
+        uint16_t result = (uint16_t)cpu->acc + (uint16_t)cpu->data_fetched + (uint16_t)cpu_getflag(cpu, FLAG_CARRY);
+
+        cpu_setflag(cpu, FLAG_CARRY, result > 255);
+        cpu_setflag(cpu, FLAG_ZERO, (result & 0xFF) == 0);
+        cpu_setflag(cpu, FLAG_NEGATIVE, result & 0x80);
+        cpu_setflag(cpu, FLAG_OVERFLOW, ((uint16_t)cpu->acc^(uint16_t)result) & (~((uint16_t)cpu->acc^(uint16_t)cpu->data_fetched) & 0x80));
+
+        cpu->acc = result & 0xFF;
+        return true;
+}
+
+// due for refactor
+bool op_SBC(struct cpu *cpu)
+{
+        cpu_fetch(cpu);
+        uint16_t value = ((uint16_t)cpu->data_fetched) ^ 0x00FF;
+        uint16_t result = (uint16_t)cpu->acc + value + (uint16_t)cpu_getflag(cpu, FLAG_CARRY);
+
+        cpu_setflag(cpu, FLAG_CARRY, result > 255);
+        cpu_setflag(cpu, FLAG_ZERO, (result & 0xFF) == 0);
+        cpu_setflag(cpu, FLAG_NEGATIVE, result & 0x80);
+        cpu_setflag(cpu, FLAG_OVERFLOW, (result ^ (uint16_t)cpu->acc) & (result ^ value) & 0x80);
+        
+        cpu->acc = result & 0xFF;
+        return true;
 }
