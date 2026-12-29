@@ -36,8 +36,8 @@ void cpu_reset(struct cpu *cpu)
         cpu->status = FLAG_INTR_DISABLE | FLAG_UNUSED;
 
         cpu->addr_abs = 0xFFFC;
-        uint16_t low = cpu_read(cpu, cpu->addr_abs);
-        uint16_t high = cpu_read(cpu, cpu->addr_abs + 1);
+        uint8_t low = cpu_read(cpu, cpu->addr_abs);
+        uint8_t high = cpu_read(cpu, cpu->addr_abs + 1);
 
         cpu->pc = (high << 8) | low;
 
@@ -46,6 +46,50 @@ void cpu_reset(struct cpu *cpu)
         cpu->data_fetched = 0x00;
 
         cpu->remaining_cycles = 8;
+}
+
+void cpu_irq(struct cpu *cpu)
+{
+        if (cpu_getflag(cpu, FLAG_INTR_DISABLE) == 0) {
+                cpu_write(cpu, 0x100 + cpu->sp, (cpu->pc >> 8) & 0xFF);
+                cpu->sp--;
+                cpu_write(cpu, 0x100 + cpu->sp, cpu->pc & 0xFF);
+                cpu->sp--;
+
+                cpu_setflag(cpu, FLAG_BREAK, 0);
+                cpu_setflag(cpu, FLAG_UNUSED, 1);
+                cpu_write(cpu, 0x100 + cpu->sp, cpu->status);
+                cpu->sp--;
+                cpu_setflag(cpu, FLAG_INTR_DISABLE, 1);
+
+                cpu->addr_abs = 0xFFFE;
+                uint8_t low = cpu_read(cpu, cpu->addr_abs);
+                uint8_t high = cpu_read(cpu, cpu->addr_abs + 1);
+                cpu->pc = (high << 8) | low;
+
+                cpu->remaining_cycles = 7;
+        }
+}
+
+void cpu_nmi(struct cpu *cpu)
+{
+        cpu_write(cpu, 0x100 + cpu->sp, (cpu->pc >> 8) & 0xFF);
+        cpu->sp--;
+        cpu_write(cpu, 0x100 + cpu->sp, cpu->pc & 0xFF);
+        cpu->sp--;
+
+        cpu_setflag(cpu, FLAG_BREAK, 0);
+        cpu_setflag(cpu, FLAG_UNUSED, 1);
+        cpu_write(cpu, 0x100 + cpu->sp, cpu->status);
+        cpu->sp--;
+        cpu_setflag(cpu, FLAG_INTR_DISABLE, 1);
+
+        cpu->addr_abs = 0xFFFA;
+        uint8_t low = cpu_read(cpu, cpu->addr_abs);
+        uint8_t high = cpu_read(cpu, cpu->addr_abs + 1);
+        cpu->pc = (high << 8) | low;
+
+        cpu->remaining_cycles = 7;
 }
 
 
