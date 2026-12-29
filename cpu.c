@@ -317,3 +317,19 @@ bool op_SBC(struct cpu *cpu)
         cpu->acc = result & 0xFF;
         return true;
 }
+
+bool op_PHA(struct cpu *cpu)
+{
+        cpu_write(cpu, 0x100 + cpu->sp, cpu->acc);
+        cpu->sp--;
+        return false;
+}
+
+bool op_PLA(struct cpu *cpu)
+{
+        cpu->sp++;
+        cpu->acc = cpu_read(cpu, 0x100 + cpu->sp);
+        cpu_setflag(cpu, FLAG_ZERO, cpu->acc == 0x00);
+        cpu_setflag(cpu, FLAG_NEGATIVE, cpu->acc & 0x80);
+        return false;
+}
