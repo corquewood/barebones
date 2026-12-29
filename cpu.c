@@ -399,3 +399,17 @@ bool op_PLA(struct cpu *cpu)
         cpu_setflag(cpu, FLAG_NEGATIVE, cpu->acc & 0x80);
         return false;
 }
+
+bool op_RTI(struct cpu *cpu)
+{
+        cpu->sp++;
+        cpu->status = cpu_read(cpu, 0x100 + cpu->sp);
+        cpu->status &= (~FLAG_BREAK);
+        cpu->status &= (~FLAG_UNUSED);
+
+        cpu->sp++;
+        cpu->pc = (uint16_t)cpu_read(cpu, 0x100 + cpu->sp);
+        cpu->sp++;
+        cpu->pc |= (uint16_t)cpu_read(cpu, 0x100 + cpu->sp) << 8;
+        return false;
+}
