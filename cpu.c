@@ -27,6 +27,28 @@ void cpu_tick(struct cpu *cpu)
         cpu->total_cycles++;
 }
 
+void cpu_reset(struct cpu *cpu)
+{
+        cpu->acc = 0;
+        cpu->x = 0;
+        cpu->y = 0;
+        cpu->sp = 0xFD;
+        cpu->status = FLAG_INTR_DISABLE | FLAG_UNUSED;
+
+        cpu->addr_abs = 0xFFFC;
+        uint16_t low = cpu_read(cpu, cpu->addr_abs);
+        uint16_t high = cpu_read(cpu, cpu->addr_abs + 1);
+
+        cpu->pc = (high << 8) | low;
+
+        cpu->addr_abs = 0x0000;
+        cpu->addr_rel = 0x0000;
+        cpu->data_fetched = 0x00;
+
+        cpu->remaining_cycles = 8;
+}
+
+
 uint8_t cpu_fetch(struct cpu *cpu)
 {
         if (instruction_table[cpu->curr_opcode].addr_mode != ADDR_MODE_IMPLIED)
